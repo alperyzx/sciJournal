@@ -84,7 +84,7 @@
     "postcss-selector-parser": ">=7.1.6",
     "follow-redirects": ">=1.16.3",
     "glob": ">=14.0.6",
-    "minimatch": ">=11.0.9",
+    "minimatch": ">=11.0.10",
     "sucrase": ">=3.35.1",
     "typescript-eslint": ">=8.74.0"
   }
