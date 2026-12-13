@@ -46,7 +46,7 @@ const LoadingSection = ({ title, subtitle }: { title: string; subtitle: string }
   const dots = Array.from({ length: 12 });
 
   return (
-    <section className="mb-6 rounded-2xl border border-white/10 bg-white/80 p-4 shadow-xl backdrop-blur-sm dark:border-gray-700/60 dark:bg-gray-900/80 sm:p-5 overflow-hidden relative">
+    <section className="mb-6 rounded-2xl border border-white/10 bg-white/80 p-4 shadow-xl dark:border-gray-700/60 dark:bg-gray-900/80 sm:p-5 overflow-hidden relative">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-10 top-6 h-28 w-28 rounded-full bg-blue-500/15 blur-3xl animate-pulse" />
         <div className="absolute right-2 top-10 h-32 w-32 rounded-full bg-teal-400/15 blur-3xl animate-pulse [animation-delay:900ms]" />
@@ -131,6 +131,7 @@ function getSystemThemeSnapshot() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+
 const Home: React.FC = () => {
   const { data: session } = useSession();
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
@@ -146,7 +147,6 @@ const Home: React.FC = () => {
   const [articles, setArticles] = useState<{ [journal: string]: Article[] }>({});
   const [loading, setLoading] = useState<{ [journal: string]: boolean }>({});
   const [error, setError] = useState<{ [journal: string]: string | null }>({});
-  const [isScrolled, setIsScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [selectedJournal, setSelectedJournal] = useState<string | null>(null);
@@ -154,6 +154,8 @@ const Home: React.FC = () => {
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const itemRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
+  // Header collapses on scroll (layout changes are isolated inside the fixed header via CSS containment).
+  const [isScrolled, setIsScrolled] = useState(false);
   const isMountedRef = useRef(true);
   const headerHeight = 140; // px, optimized for mobile
   const userDisplayName = (localDisplayName ?? session?.user?.name)?.trim() || session?.user?.email?.split('@')[0] || 'Reader';
@@ -426,23 +428,30 @@ const Home: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 5);
+    // Hysteresis so the header doesn't flicker near the threshold.
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(prev => (prev ? y > 10 : y > 60));
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
     <div className="min-h-screen modern-bg text-scijournal-text flex flex-col">
       {/* Fixed Header */}
       <div className={
-        `fixed top-0 left-0 right-0 z-[999] bg-white/90 dark:bg-gray-950/95 backdrop-blur-md border-b border-gray-200 dark:border-blue-900 shadow-sm overflow-hidden transition-[padding] duration-700 md:duration-600 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]${isScrolled ? ' py-0' : ''}`
+        `fixed top-0 left-0 right-0 z-[999] bg-white dark:bg-gray-950 border-b border-gray-200 dark:border-blue-900 shadow-sm overflow-hidden [contain:layout_paint]`
       }>
         {/* Header particles animation */}
         <HeaderParticles />
-        <div className={`container mx-auto px-3 sm:px-4 ${isScrolled ? 'py-2' : 'py-4 sm:py-5 md:py-7'} relative z-20 pointer-events-none transition-[padding] duration-700 md:duration-600 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]`}>
-          <div className="flex items-center justify-end pointer-events-auto mb-2 sm:mb-3">
+        <div className={`container mx-auto px-3 sm:px-4 ${isScrolled ? 'pt-2 pb-4' : 'pt-3 pb-4 sm:py-4 md:py-5'} relative z-20 pointer-events-none transition-[padding] duration-200`}>
+          {/* Mobile: buttons, title and search share one column so their edges line up */}
+          <div className="mx-auto w-full max-sm:relative max-sm:max-w-sm">
+          <div className={`flex items-center justify-end pointer-events-auto ${isScrolled ? 'absolute max-sm:right-0 max-sm:top-0 sm:right-4 sm:top-2 z-30' : 'max-sm:absolute max-sm:right-0 max-sm:top-0.5 max-sm:z-30 mb-2 sm:mb-3'}`}>
             <div className="flex items-center gap-1.5 sm:gap-2">
               {/* Left: theme toggle */}
               <Button
@@ -523,13 +532,13 @@ const Home: React.FC = () => {
             </div>
           </div>
           {/* Title Row */}
-          <div className="flex items-center justify-center pointer-events-auto mb-3 sm:mb-4">
+          <div className={`flex items-center justify-center max-sm:justify-start pointer-events-auto max-sm:pr-[116px] transition-[margin,height] duration-200 ${isScrolled ? 'h-8 sm:h-10 mb-2' : 'max-sm:h-9 mb-3 sm:mb-4'}`}>
             {/* Updated stylish title */}
             <div className="relative">
-              <h1 className={`${isScrolled ? 'text-lg sm:text-xl md:text-2xl lg:text-3xl' : 'text-xl sm:text-2xl md:text-3xl lg:text-4xl'} font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 tracking-wide md:tracking-widest whitespace-nowrap transition-all duration-700 md:duration-600 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] drop-shadow-[0_2px_8px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]`}>
+              <h1 className={`${isScrolled ? 'text-lg sm:text-2xl md:text-3xl' : 'text-[clamp(17px,calc((min(384px,100vw_-_24px)_-_124px)/8.9),26px)] leading-tight sm:leading-normal sm:text-[26.4px] md:text-[33px]'} font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 tracking-wide md:tracking-widest whitespace-nowrap`}>
                 SciJournal Digest
               </h1>
-              <svg className="absolute -bottom-0.5 md:-bottom-1 left-1/2 transform -translate-x-1/2" width="80" height="10" viewBox="0 0 80 10" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 'clamp(60px, 15vw, 120px)', height: 'clamp(6px, 1.5vw, 15px)' }}>
+              <svg className="absolute -bottom-2 md:-bottom-3 left-1/2 transform -translate-x-1/2" width="80" height="10" viewBox="0 0 80 10" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 'clamp(60px, 15vw, 120px)', height: 'clamp(6px, 1.5vw, 15px)' }}>
                 <path d="M0 5 Q40 0 80 5" stroke="url(#gradient)" strokeWidth="1.5" fill="none"/>
                 <defs>
                   <linearGradient id="gradient" x1="0" y1="0" x2="80" y2="0">
@@ -542,15 +551,15 @@ const Home: React.FC = () => {
           </div>
           
           {/* Search Row */}
-          <div className="flex justify-center pointer-events-auto px-2 sm:px-0">
-            <div className="relative w-full max-w-xs sm:max-w-md">
+          <div className="flex justify-center pointer-events-auto sm:px-0">
+            <div className={`relative w-full sm:max-w-md`}>
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 sm:h-5 sm:w-5" />
               <Input
                 type="text"
                 placeholder="Search articles..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 w-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 rounded-full text-base sm:text-lg shadow-lg"
+                className={`pl-10 sm:pl-12 pr-10 sm:pr-12 ${isScrolled ? 'py-1.5 sm:py-2 h-9 sm:h-10' : 'py-2.5 sm:py-3'} transition-[padding,height] duration-200 w-full bg-white/90 dark:bg-gray-800/90 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 rounded-full text-base sm:text-lg shadow-lg`}
               />
               {searchQuery && (
                 <button
@@ -564,6 +573,7 @@ const Home: React.FC = () => {
               )}
             </div>
           </div>
+          </div>
           
         </div>
       </div>
@@ -572,7 +582,7 @@ const Home: React.FC = () => {
       <FloatingTriangles />
 
       {/* Main Content with top padding to account for fixed header */}
-      <div className={`container mx-auto px-3 sm:px-4 py-4 sm:py-6 relative z-10 ${isScrolled ? 'pt-16 sm:pt-20 md:pt-22 lg:pt-24' : 'pt-40 sm:pt-44 md:pt-52 lg:pt-56'} flex-grow transition-[padding] duration-700 md:duration-600 [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]`} style={{ scrollPaddingBottom: `${headerHeight + 40}px` }}>
+      <div className={`container mx-auto px-3 sm:px-4 py-4 sm:py-6 relative z-10 pt-32 sm:pt-44 md:pt-52 lg:pt-56 flex-grow`} style={{ scrollPaddingBottom: `${headerHeight + 40}px` }}>
 
         {globalError && (
           <div className="text-center text-red-500 p-4 sm:p-6 rounded-xl bg-red-50 border border-red-200 mb-6 sm:mb-8">
@@ -586,7 +596,7 @@ const Home: React.FC = () => {
           <LoadingSection title="SciJournal Digest" subtitle="Gathering highlighted articles" />
         )}
         {highlighted.length > 0 && !searchQuery.trim() && (
-          <section className="mb-6 rounded-2xl border border-white/10 bg-white/80 p-4 shadow-xl backdrop-blur-sm dark:border-gray-700/60 dark:bg-gray-900/80 sm:p-5">
+          <section className="mb-6 rounded-2xl border border-white/10 bg-white/80 p-4 shadow-xl dark:border-gray-700/60 dark:bg-gray-900/80 sm:p-5">
             <div className="mb-4 sm:mb-6">
               <div className="flex flex-col sm:flex-row sm:items-center mb-3 sm:mb-4 gap-2 sm:gap-4">
                 <h2 className="text-xl sm:text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 bg-clip-text text-transparent">
@@ -657,7 +667,7 @@ const Home: React.FC = () => {
         {searchQuery.trim() ? (
           /* Global Search Results */
           <div className="space-y-6 sm:space-y-8 relative z-[99999]">
-            <div className="text-center bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm rounded-xl p-4 sm:p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50 relative z-[99999] mt-6 sm:mt-8">
+            <div className="text-center bg-white/95 dark:bg-gray-900/95 rounded-xl p-4 sm:p-6 shadow-lg border border-gray-200/50 dark:border-gray-700/50 relative z-[99999] mt-6 sm:mt-8">
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 dark:text-gray-300 mb-2">
                 Search Results for "{searchQuery}"
               </h2>
@@ -752,7 +762,7 @@ const Home: React.FC = () => {
                     <AccordionItem 
                       key={journalName} 
                       value={journalName}
-                      className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden"
+                      className="bg-white/80 dark:bg-gray-900/80 rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 overflow-hidden"
                     >
                       <AccordionTrigger 
                         ref={el => { itemRefs.current[journalName] = el; }}
@@ -846,7 +856,7 @@ const Home: React.FC = () => {
                 const displayArticles = filteredArticles.slice(0, 12); // Show max 12 articles per journal
                 
                 return (
-                  <div key={journalName} className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xl border border-gray-200/50 dark:border-gray-700/50">
+                  <div key={journalName} className="bg-white/80 dark:bg-gray-900/80 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-xl border border-gray-200/50 dark:border-gray-700/50">
                     {/* Journal Header */}
                     <div className="mb-4 sm:mb-6">
                       <div className="flex flex-col sm:flex-row sm:items-center mb-3 sm:mb-4 gap-2 sm:gap-4">
@@ -1011,7 +1021,7 @@ const Home: React.FC = () => {
       </div>
 
       {/* Compact Footer */}
-      <footer className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-700 mt-6 sm:mt-8">
+      <footer className="bg-white/90 dark:bg-gray-900/90 border-t border-gray-200 dark:border-gray-700 mt-6 sm:mt-8">
         <div className="container mx-auto px-3 sm:px-4 py-3">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400 dark:from-blue-400 dark:to-teal-300 font-semibold">

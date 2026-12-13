@@ -18,7 +18,7 @@ const HeaderParticles = () => {
         window.particlesJS('header-particles', {
           particles: {
             number: {
-              value: 80,
+              value: 40,
               density: {
                 enable: true,
                 value_area: 800
@@ -118,7 +118,7 @@ const HeaderParticles = () => {
               }
             }
           },
-          retina_detect: true
+          retina_detect: false
         });
       }
     };
