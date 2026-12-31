@@ -133,6 +133,7 @@ function getSystemThemeSnapshot() {
 
 
 const Home: React.FC = () => {
+  const currentYear = new Date().getFullYear();
   const { data: session } = useSession();
   const [localDisplayName, setLocalDisplayName] = useState<string | null>(null);
   const [localSelectedJournals, setLocalSelectedJournals] = useState<string[] | null>(null);
@@ -1028,7 +1029,7 @@ const Home: React.FC = () => {
               SciJournal Digest
             </span>
               <div className="flex items-center gap-2 sm:gap-4">
-              <span className="text-gray-500 dark:text-gray-400">© 2025</span>
+              <span className="text-gray-500 dark:text-gray-400">© {currentYear}</span>
               <a href="https://github.com/alperyzx/sciJournal" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</a>
               <a href="/privacy" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Privacy</a>
               <a href="/terms" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Terms</a>
