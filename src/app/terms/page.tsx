@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { CookieSettingsButton } from '@/components/CookieConsent';
 
 export default function TermsPage() {
   const currentYear = new Date().getFullYear();
@@ -24,22 +25,30 @@ export default function TermsPage() {
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">These Terms of Service govern your use of SciJournal Digest.</p>
           <section className="prose max-w-none text-sm text-gray-700 dark:text-gray-300">
             <h2>Acceptance</h2>
-            <p>By using the service you agree to these terms.</p>
-            <h2>Use of Service</h2>
-            <p>Users must comply with applicable laws and not misuse the service.</p>
-            <h2>Limitations</h2>
-            <p>ScienceJournal Digest provides aggregated content for informational purposes only.</p>
+            <p>By using SciJournal Digest, you agree to these Terms of Service.</p>
+            <h2>Use of the Service</h2>
+            <p>You must comply with applicable laws and must not misuse, disrupt, or attempt to gain unauthorized access to the service.</p>
+            <h2>Analytics and Cookies</h2>
+            <p>With your permission, SciJournal Digest uses Google Analytics 4 through Google Tag Manager to collect usage events and help improve the service. Optional analytics cookies are enabled only after you accept them. You can reject or change your choice at any time using Cookie settings in the footer. For details about the data involved, see our <Link href="/privacy">Privacy Policy</Link>.</p>
+            <h2>Third-Party Content</h2>
+            <p>SciJournal Digest aggregates links and information from external science journals and publishers. We do not control or guarantee the accuracy, availability, or content of third-party websites.</p>
+            <h2>Disclaimer</h2>
+            <p>The service and its aggregated content are provided for informational purposes only and without warranties to the extent permitted by law.</p>
+            <h2>Maintainer</h2>
+            <p>SciJournal Digest is maintained by <a href="https://github.com/alperyzx" target="_blank" rel="noopener noreferrer">@alperyzx</a>.</p>
           </section>
         </div>
       </main>
 
       <footer className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-700 mt-6 sm:mt-8">
-        <div className="container mx-auto px-3 sm:px-4 py-3">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400 dark:from-blue-400 dark:to-teal-300 font-semibold">SciJournal Digest</span>
-            <div className="flex items-center gap-2 sm:gap-4">
+        <div className="container mx-auto px-5 sm:px-6 py-3">
+          <div className="flex flex-row flex-nowrap items-center justify-between gap-4 overflow-x-auto whitespace-nowrap text-[10px] sm:text-sm">
+            <div className="flex shrink-0 flex-row flex-nowrap items-center gap-1 sm:gap-2">
               <span className="text-gray-500 dark:text-gray-400">© {currentYear}</span>
-              <a href="https://github.com/alperyzx/sciJournal" target="_blank" rel="noopener noreferrer" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</a>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400 dark:from-blue-400 dark:to-teal-300 font-semibold">SciJournal Digest</span>
+            </div>
+            <div className="flex shrink-0 flex-row flex-nowrap items-center gap-2 sm:gap-4">
+              <CookieSettingsButton />
               <a href="/privacy" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Privacy</a>
               <a href="/terms" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Terms</a>
             </div>
