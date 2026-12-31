@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import ProfilePanel from '@/components/ProfilePanel';
 import { CookieSettingsButton } from '@/components/CookieConsent';
@@ -11,7 +12,10 @@ export default function ProfilePage() {
     <div className="min-h-screen modern-bg text-scijournal-text flex flex-col">
       <header className="fixed top-0 left-0 right-0 z-[999] bg-white/90 dark:bg-gray-950/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm">
         <div className="container mx-auto px-3 sm:px-4 py-3 text-center">
-          <Link href="/" className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400 dark:from-blue-400 dark:to-teal-300">SciJournal Digest</Link>
+          <Link href="/" className="inline-flex items-center gap-2">
+            <Image src="/icon.svg" alt="" width={24} height={24} className="h-6 w-6" />
+            <span className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-teal-400 dark:from-blue-400 dark:to-teal-300">SciJournal Digest</span>
+          </Link>
         </div>
       </header>
 

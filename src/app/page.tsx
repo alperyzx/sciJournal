@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import {useEffect, useState, useRef, useSyncExternalStore} from 'react';
 import { signIn, signOut, useSession } from 'next-auth/react';
 import axios from 'axios';
@@ -537,9 +538,19 @@ const Home: React.FC = () => {
           <div className={`flex items-center justify-center max-sm:justify-start pointer-events-auto max-sm:pr-[116px] transition-[margin,height] duration-200 ${isScrolled ? 'h-8 sm:h-10 mb-2' : 'max-sm:h-9 mb-3 sm:mb-4'}`}>
             {/* Updated stylish title */}
             <div className="relative">
-              <h1 className={`${isScrolled ? 'text-lg sm:text-2xl md:text-3xl' : 'text-[clamp(17px,calc((min(384px,100vw_-_24px)_-_124px)/8.9),26px)] leading-tight sm:leading-normal sm:text-[26.4px] md:text-[33px]'} font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 tracking-wide md:tracking-widest whitespace-nowrap`}>
-                SciJournal Digest
-              </h1>
+              <div className="flex w-fit items-center gap-1.5 sm:gap-2">
+                <Image
+                  src="/icon.svg"
+                  alt=""
+                  width={40}
+                  height={40}
+                  priority
+                  className={`${isScrolled ? 'h-6 w-6 sm:h-9 sm:w-9' : 'h-6 w-6 sm:h-10 sm:w-10'} shrink-0`}
+                />
+                <h1 className={`${isScrolled ? 'text-base sm:text-2xl md:text-3xl' : 'text-[clamp(15px,calc((min(384px,100vw_-_24px)_-_170px)/8.9),24px)] leading-tight sm:leading-normal sm:text-[26.4px] md:text-[33px]'} font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 tracking-wide md:tracking-widest whitespace-nowrap`}>
+                  SciJournal Digest
+                </h1>
+              </div>
               <svg className="absolute -bottom-2 md:-bottom-3 left-1/2 transform -translate-x-1/2" width="80" height="10" viewBox="0 0 80 10" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: 'clamp(60px, 15vw, 120px)', height: 'clamp(6px, 1.5vw, 15px)' }}>
                 <path d="M0 5 Q40 0 80 5" stroke="url(#gradient)" strokeWidth="1.5" fill="none"/>
                 <defs>
