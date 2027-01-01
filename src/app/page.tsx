@@ -133,6 +133,7 @@ function getSystemThemeSnapshot() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+const THEME_STORAGE_KEY = 'scijournal-theme-preference';
 
 const Home: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -145,6 +146,7 @@ const Home: React.FC = () => {
   const [showHighlightedPlaceholder, setShowHighlightedPlaceholder] = useState(false);
   const [upvoteLoading, setUpvoteLoading] = useState(false);
   const [themePreference, setThemePreference] = useState<'system' | 'light' | 'dark'>('system');
+  const [themePreferenceLoaded, setThemePreferenceLoaded] = useState(false);
   const [journalsList, setJournalsList] = useState<string[]>([]);
   // Per-journal state
   const [articles, setArticles] = useState<{ [journal: string]: Article[] }>({});
@@ -227,13 +229,26 @@ const Home: React.FC = () => {
   }, [/* placeholder to satisfy eslint if needed */]);
 
   useEffect(() => {
-    const html = document.documentElement;
-    html.classList.toggle('dark', isDarkMode);
-  }, [isDarkMode]);
+    try {
+      const savedPreference = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (savedPreference === 'light' || savedPreference === 'dark') {
+        setThemePreference(savedPreference);
+      }
+    } catch (e) {}
+    setThemePreferenceLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!themePreferenceLoaded) return;
+    document.documentElement.classList.toggle('dark', isDarkMode);
+  }, [isDarkMode, themePreferenceLoaded]);
 
   const toggleTheme = () => {
-    const nextDark = !isDarkMode;
-    setThemePreference(nextDark ? 'dark' : 'light');
+    const nextPreference = isDarkMode ? 'light' : 'dark';
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextPreference);
+    } catch (e) {}
+    setThemePreference(nextPreference);
   };
 
   // Global loading state for all journals

@@ -30,26 +30,28 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {
-            function applySystemTheme() {
+            function applyTheme() {
               try {
-                var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-                document.documentElement.classList.toggle('dark', mediaQuery.matches);
+                var preference = window.localStorage.getItem('scijournal-theme-preference');
+                var systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var shouldUseDark = preference === 'dark' || (preference !== 'light' && systemPrefersDark);
+                document.documentElement.classList.toggle('dark', shouldUseDark);
               } catch (e) {}
             }
 
             try {
-              applySystemTheme();
+              applyTheme();
 
               var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
               if (typeof mediaQuery.addEventListener === 'function') {
-                mediaQuery.addEventListener('change', applySystemTheme);
+                mediaQuery.addEventListener('change', applyTheme);
               } else if (typeof mediaQuery.addListener === 'function') {
-                mediaQuery.addListener(applySystemTheme);
+                mediaQuery.addListener(applyTheme);
               }
 
-              window.addEventListener('focus', applySystemTheme);
+              window.addEventListener('focus', applyTheme);
               document.addEventListener('visibilitychange', function() {
-                if (!document.hidden) applySystemTheme();
+                if (!document.hidden) applyTheme();
               });
             } catch (e) {}
           })();
