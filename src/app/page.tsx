@@ -311,10 +311,81 @@ const Home: React.FC = () => {
   const visibleJournals: string[] = (() => {
     try {
       const prefs = localSelectedJournals ?? (session?.user as any)?.selectedJournals as string[] | undefined;
-      if (prefs) return prefs.filter(p => journalsList.includes(p));
+      if (session?.user && prefs) return prefs.filter(p => journalsList.includes(p));
     } catch (e) {}
     return journalsList;
   })();
+
+  const openSurpriseArticle = () => {
+    const articlePool: (Article & { journalName: string; highlighted?: boolean })[] = [];
+
+    if (session?.user) {
+      highlighted.forEach(article => {
+        const title = Array.isArray(article.title) ? article.title[0] : article.title;
+        if (title && visibleJournals.includes(article.journalName)) {
+          articlePool.push({
+            title,
+            link: article.link || '',
+            description: Array.isArray(article.description) ? article.description[0] : article.description || '',
+            publicationDate: article.publicationDate,
+            journalName: article.journalName,
+            highlighted: true,
+          });
+        }
+      });
+
+      visibleJournals.forEach(journalName => {
+        (articles[journalName] || []).forEach(article => {
+          articlePool.push({ ...article, journalName });
+        });
+      });
+    } else {
+      Object.entries(articles).forEach(([journalName, journalArticles]) => {
+        journalArticles.forEach(article => {
+          articlePool.push({ ...article, journalName });
+        });
+      });
+
+      highlighted.forEach(article => {
+        const title = Array.isArray(article.title) ? article.title[0] : article.title;
+        articlePool.push({
+          title,
+          link: article.link || '',
+          description: Array.isArray(article.description) ? article.description[0] : article.description || '',
+          publicationDate: article.publicationDate,
+          journalName: article.journalName,
+          highlighted: true,
+        });
+      });
+    }
+
+    const uniquePool = Array.from(new Map(articlePool.map(article => {
+      const title = Array.isArray(article.title) ? article.title[0] : article.title;
+      const key = `${article.journalName}::${(title || '').trim().toLowerCase()}::${article.publicationDate || ''}`;
+      return [key, article] as const;
+    })).values());
+
+    const currentTitle = Array.isArray(selectedArticle?.title) ? selectedArticle.title[0] : selectedArticle?.title;
+    const currentKey = selectedArticle
+      ? `${selectedJournal}::${(currentTitle || '').trim().toLowerCase()}::${selectedArticle.publicationDate || ''}`
+      : '';
+
+    const candidates = uniquePool.filter(article => {
+      const title = Array.isArray(article.title) ? article.title[0] : article.title;
+      const key = `${article.journalName}::${(title || '').trim().toLowerCase()}::${article.publicationDate || ''}`;
+      return key !== currentKey;
+    });
+
+    if (candidates.length === 0) return;
+
+    const weightedPool = session?.user
+      ? candidates.flatMap(article => Array.from({ length: article.highlighted ? 2 : 1 }, () => article))
+      : candidates;
+
+    const randomArticle = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+    setSelectedArticle(randomArticle);
+    setSelectedJournal(randomArticle.journalName);
+  };
 
   useEffect(() => {
     if (!selectedArticle) {
@@ -541,14 +612,22 @@ const Home: React.FC = () => {
             {/* Updated stylish title */}
             <div className="relative">
               <div className="flex w-fit items-center gap-1.5 sm:gap-2">
-                <Image
-                  src="/icon.svg"
-                  alt=""
-                  width={40}
-                  height={40}
-                  priority
-                  className={`${isScrolled ? 'h-6 w-6 sm:h-9 sm:w-9' : 'h-6 w-6 sm:h-10 sm:w-10'} shrink-0`}
-                />
+                <button
+                  type="button"
+                  onClick={openSurpriseArticle}
+                  aria-label="Surprise me with a random article"
+                  title="Surprise me"
+                  className="shrink-0 rounded-lg transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+                >
+                  <Image
+                    src="/icon.svg"
+                    alt=""
+                    width={40}
+                    height={40}
+                    priority
+                    className={`${isScrolled ? 'h-6 w-6 sm:h-9 sm:w-9' : 'h-6 w-6 sm:h-10 sm:w-10'} block`}
+                  />
+                </button>
                 <h1 className={`${isScrolled ? 'text-base sm:text-2xl md:text-3xl' : 'text-[clamp(15px,calc((min(384px,100vw_-_24px)_-_170px)/8.9),24px)] leading-tight sm:leading-normal sm:text-[26.4px] md:text-[33px]'} font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-blue-700 via-cyan-400 to-teal-400 dark:from-blue-400 dark:via-cyan-300 dark:to-teal-200 tracking-wide md:tracking-widest whitespace-nowrap`}>
                   SciJournal Digest
                 </h1>
