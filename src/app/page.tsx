@@ -133,7 +133,6 @@ function getSystemThemeSnapshot() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-const THEME_STORAGE_KEY = 'scijournal-theme-preference';
 
 const Home: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -145,8 +144,7 @@ const Home: React.FC = () => {
   // UI-visible placeholder for highlighted section — only show after a short delay
   const [showHighlightedPlaceholder, setShowHighlightedPlaceholder] = useState(false);
   const [upvoteLoading, setUpvoteLoading] = useState(false);
-  const [themePreference, setThemePreference] = useState<'system' | 'light' | 'dark'>('system');
-  const [themePreferenceLoaded, setThemePreferenceLoaded] = useState(false);
+  const [manualThemeOverride, setManualThemeOverride] = useState<boolean | null>(null);
   const [journalsList, setJournalsList] = useState<string[]>([]);
   // Per-journal state
   const [articles, setArticles] = useState<{ [journal: string]: Article[] }>({});
@@ -171,7 +169,7 @@ const Home: React.FC = () => {
     getSystemThemeSnapshot,
     () => false
   );
-  const isDarkMode = themePreference === 'system' ? systemPrefersDark : themePreference === 'dark';
+  const isDarkMode = manualThemeOverride ?? systemPrefersDark;
 
   useEffect(() => {
     // Delay showing the highlighted LoadingSection to avoid flicker for fast responses
@@ -229,26 +227,15 @@ const Home: React.FC = () => {
   }, [/* placeholder to satisfy eslint if needed */]);
 
   useEffect(() => {
-    try {
-      const savedPreference = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedPreference === 'light' || savedPreference === 'dark') {
-        setThemePreference(savedPreference);
-      }
-    } catch (e) {}
-    setThemePreferenceLoaded(true);
-  }, []);
+    setManualThemeOverride(null);
+  }, [systemPrefersDark]);
 
   useEffect(() => {
-    if (!themePreferenceLoaded) return;
     document.documentElement.classList.toggle('dark', isDarkMode);
-  }, [isDarkMode, themePreferenceLoaded]);
+  }, [isDarkMode]);
 
   const toggleTheme = () => {
-    const nextPreference = isDarkMode ? 'light' : 'dark';
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextPreference);
-    } catch (e) {}
-    setThemePreference(nextPreference);
+    setManualThemeOverride(!isDarkMode);
   };
 
   // Global loading state for all journals

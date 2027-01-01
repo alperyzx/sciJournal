@@ -32,10 +32,8 @@ export default function RootLayout({
           (function() {
             function applyTheme() {
               try {
-                var preference = window.localStorage.getItem('scijournal-theme-preference');
                 var systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var shouldUseDark = preference === 'dark' || (preference !== 'light' && systemPrefersDark);
-                document.documentElement.classList.toggle('dark', shouldUseDark);
+                document.documentElement.classList.toggle('dark', systemPrefersDark);
               } catch (e) {}
             }
 
